@@ -5,7 +5,8 @@
 // ═══════════════════════════════════════════════
 
 const CONFIG = {
-  GEMINI_KEY: '%%GEMINI_API_KEY%%',   // GitHub Secret: GEMINI_API_KEY
-  SHEET_ID:   '%%SHEET_ID%%',         // GitHub Secret: SHEET_ID
-  USER_NAME:  'Judy',
+  GEMINI_KEY:     '%%GEMINI_API_KEY%%',   // GitHub Secret: GEMINI_API_KEY
+  SHEET_ID:       '%%SHEET_ID%%',         // GitHub Secret: SHEET_ID
+  MARKET_API_URL: '%%MARKET_API_URL%%',   // GitHub Variable (選填): Google Apps Script Web App 網址
+  USER_NAME:      'Judy',
 };

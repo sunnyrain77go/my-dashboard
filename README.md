@@ -1,30 +1,57 @@
 # Judy's Dashboard
 
-個人 AI 助理 Dashboard，整合 Google Calendar、Google Tasks、天氣、投資提醒、冰箱庫存。
+個人 AI 助理 Dashboard，整合台股大盤 K 線圖、Google Tasks 待辦、天氣、保健品與投資提醒。
 
 ## 功能
 
 | 功能 | 資料來源 |
 |---|---|
-| 今日 / 未來 7 天行程 | Google Sheets `Calendar` 分頁 |
-| 待辦事項（含到期日） | Google Sheets `TODO` 分頁 |
-| 冰箱庫存 | Google Sheets `Fridge` 分頁 |
+| 大盤 4 張 K 線圖（2×2：15K / 30K / 60K / 日K，均線＋布林通道合一） | `yfinance` (`^TWII`) → 靜態 `data/market_data.json` |
+| 待辦事項（含到期日） | Google Sheets `表單回覆 1` 分頁 |
+| 保健品 / 飲食提醒 | 內建清單（`localStorage` 按日紀錄） |
 | 天氣 + 攜帶提醒 | Open-Meteo（免費，台北） |
 | 心情標語 | 內建輪換 |
-| AI 摘要 / 對話 | Gemini 1.5 Flash |
+| AI 摘要 / 對話 | Gemini API |
 | 期貨換月提醒 | 自動計算第三個星期三 |
+
+## 大盤 K 線圖更新方式
+
+由 `scripts/fetch_market_data.py` 透過 `yfinance` 下載 `^TWII`（參考 `strategy_tw30minATR` 的做法），計算均線與布林通道 `BB(20, 2, ddof=0)` 後輸出至 `data/market_data.json`：
+
+- **15分K**：均線 `MA50 / MA100` ＋ 布林通道 `(20, 2)`（中軌即 MA20）
+- **30分K**：均線 `MA10 / MA60` ＋ 布林通道 `(20, 2)`（中軌即 MA20）
+- **60分K**：均線 `MA50 / MA100` ＋ 布林通道 `(20, 2)`（中軌即 MA20）
+- **日K**：均線 `MA5 / MA10 / MA60 / MA100` ＋ 布林通道 `(20, 2)`（中軌即 MA20，含成交量柱狀圖；Yahoo Finance 分K未提供大盤量能）
+
+### 自動更新（GitHub Actions）
+`.github/workflows/deploy.yml` 已設定週一至週五台灣時間 `09:37`、`10:05`、`11:05`、`12:05`、`13:05`、`13:50` 自動抓取最新資料並直接部署至 GitHub Pages（不會產生自動 commit）。
+
+### 按鈕即時更新（Google Apps Script Web App，選配）
+若希望在 GitHub Pages 上點擊「🔄 即時更新」按鈕於 2～5 秒內抓取當下最新盤中報價：
+1. 前往 https://script.google.com 建立新專案（或在 Google Sheet 點「擴充功能 → Apps Script」）。
+2. 將 `scripts/gas_market_proxy.gs` 全部內容貼入 `Code.gs` 並儲存。
+3. 上方選擇 `testFetch` 點「執行」完成第一次授權並確認抓取成功。
+4. 右上角點「**部署 → 新增部署作業**」，類型選「**網頁應用程式**」，執行身分選「**我**」、誰可以存取選「**所有人**」，按部署並複製產生的 `/exec` 網址。
+5. 將網址設定到以下任一位置即可啟用按鈕即時更新：
+   - GitHub Repo → Settings → Secrets and variables → Actions → Variables 新增 `MARKET_API_URL`（推薦，所有裝置共用）
+   - 或直接點 Dashboard 右下角 ⚙️ 設定面板貼上網址（存於該瀏覽器 `localStorage`）
+
+### 本機手動 / Crontab 更新
+```bash
+# 使用已安裝 yfinance / pandas 的 Python 環境
+~/work/strategy_tw30minATR/.venv/bin/python scripts/fetch_market_data.py
+```
+或在本專案建立虛擬環境：
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python scripts/fetch_market_data.py
+```
 
 ## Google Sheet 結構
 
-同一個 Sheet，三個分頁：
-
-### Calendar 分頁
-| 日曆名稱 | 行程標題 | 開始時間 | 結束時間 | 行程描述 | 日曆事件ID |
-|---|---|---|---|---|---|
-
-> 由 Google Apps Script 自動同步 Google Calendar
-
-### TODO 分頁
+### 待辦事項（`表單回覆 1` / `TODO` 分頁）
 | 事項 | 標籤 | 狀態 | 到期日 | 備註 |
 |---|---|---|---|---|
 

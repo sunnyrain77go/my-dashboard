@@ -25,52 +25,23 @@
 
   <div class="grid">
 
-    <!-- Row 1: 今日行程 | 保健品提醒 -->
-    <div class="card">
-      <div class="sec-head">
-        <div class="card-label"><span>🗓</span> 今日行程</div>
-      </div>
-      <div class="event-list" id="today-events">
-        <div class="loading-text">讀取中…</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-label"><span>💊</span> 保健品提醒</div>
-      <div id="supplement-list"></div>
-      <div style="margin-top:12px">
-        <div class="card-label" style="margin-bottom:8px"><span>🥗</span> 飲食提醒</div>
-        <div class="diet-list" id="diet-list"></div>
-      </div>
-    </div>
-
-    <!-- Row 2: 天氣 | 心情標語 -->
-    <div class="card">
-      <div class="card-label"><span>☁️</span> 今日天氣・攜帶提醒</div>
-      <div class="weather-main">
-        <div class="weather-icon" id="wx-icon">—</div>
-        <div>
-          <div class="weather-temp" id="wx-temp">—°C</div>
-          <div class="weather-desc" id="wx-desc">讀取中…</div>
+    <!-- Row 1: 大盤 K 線圖（4 張 2×2：15K / 30K / 60K / 日K，均線＋布林通道合併） -->
+    <div class="card full">
+      <div class="kline-section-head">
+        <div class="card-label"><span>📊</span> 大盤 K 線圖（^TWII）</div>
+        <div class="market-meta">
+          <div class="market-quote" id="market-quote"></div>
+          <div class="market-updated" id="market-updated">讀取中…</div>
+          <button type="button" class="market-refresh-btn" id="market-refresh-btn" onclick="refreshMarketData()" title="向 Google Apps Script 即時抓取最新大盤行情">🔄 即時更新</button>
         </div>
       </div>
-      <div class="pack-row" id="pack-row"></div>
+      <div class="market-status" id="market-status"></div>
+      <div class="kline-grid" id="kline-grid">
+        <div class="loading-text">讀取大盤 K 線資料中…</div>
+      </div>
     </div>
 
-    <div class="mantra-card" onclick="nextMantra()">
-      <div class="mantra-tag">今日心境</div>
-      <div class="mantra-text" id="mantra-text"></div>
-      <div class="mantra-sub"  id="mantra-sub"></div>
-      <div class="mantra-dots" id="mantra-dots"></div>
-    </div>
-
-    <!-- Row 3: 月曆（4週，全寬） -->
-    <div class="card full">
-      <div class="card-label"><span>📅</span> 未來 4 週行程</div>
-      <div id="month-cal"></div>
-    </div>
-
-    <!-- Row 4: 投資提醒 | 冰箱庫存 -->
+    <!-- Row 2: 投資提醒 | 待辦事項 -->
     <div class="card">
       <div class="card-label"><span>📈</span> 投資提醒</div>
       <div class="inv-row">
@@ -97,12 +68,46 @@
       </div>
     </div>
 
+    <!-- Row 3: 天氣 | 心情標語 -->
+    <div class="card">
+      <div class="card-label"><span>☁️</span> 今日天氣・攜帶提醒</div>
+      <div class="weather-main">
+        <div class="weather-icon" id="wx-icon">—</div>
+        <div>
+          <div class="weather-temp" id="wx-temp">—°C</div>
+          <div class="weather-desc" id="wx-desc">讀取中…</div>
+        </div>
+      </div>
+      <div class="pack-row" id="pack-row"></div>
+    </div>
+
+    <div class="mantra-card" onclick="nextMantra()">
+      <div class="mantra-tag">今日心境</div>
+      <div class="mantra-text" id="mantra-text"></div>
+      <div class="mantra-sub"  id="mantra-sub"></div>
+      <div class="mantra-dots" id="mantra-dots"></div>
+    </div>
+
+    <!-- Row 4: 保健品提醒 & 飲食提醒（全寬雙欄） -->
+    <div class="card full">
+      <div class="health-split">
+        <div>
+          <div class="card-label"><span>💊</span> 保健品提醒</div>
+          <div id="supplement-list"></div>
+        </div>
+        <div>
+          <div class="card-label" style="margin-bottom:8px"><span>🥗</span> 飲食提醒</div>
+          <div class="diet-list" id="diet-list"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Row 5: AI 助理（全寬） -->
     <div class="card full">
       <div class="card-label"><span>🤖</span> 問 AI 助理</div>
       <div class="ai-bar">
         <input class="ai-input" id="ai-q"
-          placeholder="今天最重要的事是什麼？本週有哪些重要行程？"
+          placeholder="今天最重要的事是什麼？大盤目前均線與布林通道走勢如何？"
           onkeydown="if(event.key==='Enter') askAI()">
         <button class="ai-send" onclick="askAI()">送出</button>
       </div>
@@ -115,27 +120,29 @@
 <!-- 設定按鈕 -->
 <div class="settings-btn" onclick="toggleSettings()" title="設定">⚙️</div>
 <div class="settings-panel" id="settings-panel">
-  <h3>設定說明</h3>
-  <div class="setting-note">
-    <b>Gemini API Key</b> 請設定在 GitHub Repo 的<br>
-    Settings → Secrets and variables → Actions → <code>GEMINI_API_KEY</code><br><br>
-    <b>Google Sheet ID</b> 請設定 <code>SHEET_ID</code><br><br>
-    設定完成後重新 push，GitHub Actions 會自動 deploy。
+  <h3>設定</h3>
+  <div class="setting-row">
+    <label for="setting-market-api">即時股價 API 網址（Google Apps Script）</label>
+    <input type="url" id="setting-market-api" placeholder="https://script.google.com/macros/s/.../exec">
   </div>
-  <button class="save-btn" onclick="saveSettings()">關閉</button>
+  <div class="setting-note">
+    留空時使用 GitHub Variables 的 <code>MARKET_API_URL</code>（或靜態 <code>data/market_data.json</code>）。<br><br>
+    <b>Gemini API Key</b> / <b>Sheet ID</b> / <b>MARKET_API_URL</b> 建議設定於 GitHub Repo：<br>
+    Settings → Secrets and variables → Actions
+  </div>
+  <button class="save-btn" onclick="saveSettings()">儲存並關閉</button>
 </div>
 
 <!-- JS：依賴順序載入 -->
+<script src="js/vendor/lightweight-charts.standalone.production.js"></script>
 <script src="js/config.js"></script>
 <!-- 本機測試用：載入 local override（如果存在） -->
 <script src="js/config.local.js" onerror="console.log('config.local.js not found (normal for deploy)')"></script>
 <script src="js/utils.js"></script>
 <script src="js/mantra.js"></script>
 <script src="js/weather.js"></script>
-<script src="js/calendar.js"></script>
+<script src="js/charts.js"></script>
 <script src="js/todo.js"></script>
-
-<script src="js/fridge.js"></script>
 <script src="js/health.js"></script>
 <script src="js/investment.js"></script>
 <script src="js/ai.js"></script>

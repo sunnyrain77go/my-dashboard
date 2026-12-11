@@ -15,11 +15,30 @@
 // ── 設定面板 ──
 function toggleSettings() {
   const p = document.getElementById('settings-panel');
-  p.style.display = p.style.display !== 'block' ? 'block' : 'none';
+  const willOpen = p.style.display !== 'block';
+  p.style.display = willOpen ? 'block' : 'none';
+
+  if (willOpen) {
+    const input = document.getElementById('setting-market-api');
+    if (input) {
+      input.value = localStorage.getItem('twii_market_api_url') || '';
+    }
+  }
 }
 
 function saveSettings() {
-  // 設定面板僅供說明用途（Key 由 GitHub Secret 注入）
+  const input = document.getElementById('setting-market-api');
+  if (input) {
+    const url = input.value.trim();
+    if (url && !/^https?:\/\//i.test(url)) {
+      alert('即時股價 API 網址格式不正確，請輸入 https:// 開頭的網址。');
+      return;
+    }
+    if (url) {
+      localStorage.setItem('twii_market_api_url', url);
+    } else {
+      localStorage.removeItem('twii_market_api_url');
+    }
+  }
   document.getElementById('settings-panel').style.display = 'none';
-  alert('設定已關閉。如需修改 API Key，請更新 GitHub Secret 並重新 deploy。');
 }

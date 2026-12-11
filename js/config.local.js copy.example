@@ -13,3 +13,4 @@
 // 取消下面的註釋，填入你的真實 ID 與 Key
 // CONFIG.SHEET_ID = '你的 Sheet ID';
 // CONFIG.GEMINI_KEY = '你的 Gemini API Key';
+// CONFIG.MARKET_API_URL = 'https://script.google.com/macros/s/你的部署ID/exec';
