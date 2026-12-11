@@ -31,11 +31,20 @@
         <div class="card-label"><span>📊</span> 大盤 K 線圖（^TWII）</div>
         <div class="market-meta">
           <div class="market-quote" id="market-quote"></div>
-          <div class="market-updated" id="market-updated">讀取中…</div>
-          <button type="button" class="market-refresh-btn" id="market-refresh-btn" onclick="refreshMarketData()" title="向 Google Apps Script 即時抓取最新大盤行情">🔄 即時更新</button>
+          <div class="market-meta-row">
+            <div class="market-updated" id="market-updated">讀取中…</div>
+            <button type="button" class="market-refresh-btn" id="market-refresh-btn" onclick="refreshMarketData()" title="向 Google Apps Script 即時抓取最新大盤行情">🔄 即時更新</button>
+          </div>
         </div>
       </div>
       <div class="market-status" id="market-status"></div>
+      <div class="kline-tabs" id="kline-tabs" role="tablist" aria-label="K線週期切換">
+        <button type="button" class="kline-tab active" data-tf="15m" onclick="selectKlineTab('15m')">15分K</button>
+        <button type="button" class="kline-tab" data-tf="30m" onclick="selectKlineTab('30m')">30分K</button>
+        <button type="button" class="kline-tab" data-tf="60m" onclick="selectKlineTab('60m')">60分K</button>
+        <button type="button" class="kline-tab" data-tf="1d"  onclick="selectKlineTab('1d')">日K</button>
+        <button type="button" class="kline-tab" data-tf="all" onclick="selectKlineTab('all')">全部</button>
+      </div>
       <div class="kline-grid" id="kline-grid">
         <div class="loading-text">讀取大盤 K 線資料中…</div>
       </div>

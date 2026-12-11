@@ -8,8 +8,23 @@ window.marketData = null;
 
 const MARKET_API_STORAGE_KEY = 'twii_market_api_url';
 const MARKET_CACHE_STORAGE_KEY = 'twii_live_market_cache';
+const MOBILE_TAB_STORAGE_KEY = 'twii_mobile_kline_tab';
+const MOBILE_MQ = window.matchMedia ? window.matchMedia('(max-width: 820px)') : null;
 let activeChartHandles = [];
 let isRefreshingMarket = false;
+let activeMobileTab = sessionStorage.getItem(MOBILE_TAB_STORAGE_KEY) || '15m';
+
+function isMobileViewport() {
+  return MOBILE_MQ ? MOBILE_MQ.matches : window.innerWidth <= 820;
+}
+
+function getChartHeight() {
+  return isMobileViewport() ? 330 : 290;
+}
+
+function getDefaultVisibleBars() {
+  return isMobileViewport() ? 48 : 80;
+}
 
 function getMarketApiUrl() {
   const localUrl = (localStorage.getItem(MARKET_API_STORAGE_KEY) || '').trim();
@@ -203,8 +218,8 @@ function mountKlineChart(spec, tfData) {
   renderBarLegend(legendEl, latestBar, tfData);
 
   const chart = LightweightCharts.createChart(canvasEl, {
-    width: canvasEl.clientWidth || 520,
-    height: 290,
+    width: canvasEl.clientWidth || (isMobileViewport() ? 340 : 520),
+    height: getChartHeight(),
     layout: {
       background: { type: 'solid', color: 'transparent' },
       textColor: '#6B6858',
@@ -341,9 +356,9 @@ function mountKlineChart(spec, tfData) {
     series.setData(data);
   });
 
-  // 2×2 卡片預設顯示最近 80 根 K 棒
+  // 桌機 2×2 預設 80 根；手機單欄預設 48 根讓 K 棒更清晰
   const setDefaultRange = () => {
-    const visibleCount = 80;
+    const visibleCount = getDefaultVisibleBars();
     const from = Math.max(0, bars.length - visibleCount);
     chart.timeScale().setVisibleLogicalRange({ from, to: bars.length + 2 });
   };
@@ -370,13 +385,54 @@ function mountKlineChart(spec, tfData) {
     ro = new ResizeObserver(entries => {
       for (const entry of entries) {
         const w = Math.floor(entry.contentRect.width);
-        if (w > 0) chart.applyOptions({ width: w });
+        if (w > 0) chart.applyOptions({ width: w, height: getChartHeight() });
       }
     });
     ro.observe(canvasEl);
   }
 
-  activeChartHandles.push({ chart, ro });
+  activeChartHandles.push({
+    tf: spec.tf,
+    card,
+    canvasEl,
+    chart,
+    ro,
+    setDefaultRange,
+  });
+}
+
+function applyMobileTabVisibility(resetRevealed = false) {
+  const tabs = document.querySelectorAll('#kline-tabs .kline-tab');
+  tabs.forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tf === activeMobileTab);
+  });
+
+  const mobile = isMobileViewport();
+  activeChartHandles.forEach(h => {
+    const shouldHide = mobile && activeMobileTab !== 'all' && h.tf !== activeMobileTab;
+    const wasHidden = h.card.classList.contains('mobile-hidden');
+    h.card.classList.toggle('mobile-hidden', shouldHide);
+
+    if (!shouldHide) {
+      const w = Math.floor(h.canvasEl.clientWidth);
+      if (w > 0) {
+        h.chart.applyOptions({ width: w, height: getChartHeight() });
+      }
+      if (resetRevealed && wasHidden) {
+        h.setDefaultRange();
+      }
+    }
+  });
+}
+
+function selectKlineTab(tf) {
+  activeMobileTab = tf;
+  try { sessionStorage.setItem(MOBILE_TAB_STORAGE_KEY, tf); } catch (_) {}
+  applyMobileTabVisibility(true);
+}
+
+if (MOBILE_MQ && typeof MOBILE_MQ.addEventListener === 'function') {
+  MOBILE_MQ.addEventListener('change', () => applyMobileTabVisibility(true));
 }
 
 function renderMarketHeader(data) {
@@ -434,6 +490,8 @@ function renderAllMarketCharts(data) {
       mountKlineChart(spec, tfData);
     }
   });
+
+  applyMobileTabVisibility(false);
 }
 
 function readCachedLiveMarket() {
