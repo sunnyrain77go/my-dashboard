@@ -24,7 +24,7 @@
 - **日K**：均線 `MA5 / MA10 / MA60 / MA100` ＋ 布林通道 `(20, 2)`（中軌即 MA20，含成交量柱狀圖；Yahoo Finance 分K未提供大盤量能）
 
 ### 自動更新（GitHub Actions）
-`.github/workflows/deploy.yml` 已設定週一至週五台灣時間 `09:37`、`10:05`、`11:05`、`12:05`、`13:05`、`13:50` 自動抓取最新資料並直接部署至 GitHub Pages（不會產生自動 commit）。
+`.github/workflows/deploy.yml` 已設定週一至週五台灣時間 `13:50`（盤後）自動抓取最新資料並直接部署至 GitHub Pages（不會產生自動 commit）。盤中即時看盤可直接使用頁面上的「🔄 即時更新」按鈕。
 
 ### 按鈕即時更新（Google Apps Script Web App，選配）
 若希望在 GitHub Pages 上點擊「🔄 即時更新」按鈕於 2～5 秒內抓取當下最新盤中報價：
