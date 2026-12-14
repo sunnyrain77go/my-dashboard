@@ -18,11 +18,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout
@@ -52,7 +49,7 @@ jobs:
           MARKET_API_URL: ${{ secrets.MARKET_API_URL || vars.MARKET_API_URL }}
         run: |
           if [ -z "$GEMINI_API_KEY" ] || [ -z "$SHEET_ID" ]; then
-            echo "::error::Missing GEMINI_API_KEY or SHEET_ID. Set them in Secrets or Variables before deploy."
+            echo "::error::Missing GEMINI_API_KEY or SHEET_ID. Set them in Repository Secrets or Variables before deploy."
             exit 1
           fi
 
@@ -90,31 +87,30 @@ jobs:
 
           echo "Debug: GEMINI_API_KEY env length = ${#GEMINI_API_KEY}"
           echo "Debug: SHEET_ID env length      = ${#SHEET_ID}"
+          echo "Debug: MARKET_API_URL set?      = $([ -n "$MARKET_API_URL" ] && echo yes || echo no)"
 
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          content = Path("js/config.js").read_text(encoding="utf-8")
-          gemini_match = re.search(r"GEMINI_KEY\s*:\s*'([^']*)'", content)
-          sheet_match = re.search(r"SHEET_ID\s*:\s*'([^']*)'", content)
-          gemini = gemini_match.group(1) if gemini_match else ""
-          sheet = sheet_match.group(1) if sheet_match else ""
-
-          print(f"Debug: GEMINI_KEY length in config.js = {len(gemini)}")
-          print(f"Debug: SHEET_ID length in config.js   = {len(sheet)}")
-          print(f"Debug: GEMINI placeholder left? {'%%GEMINI_API_KEY%%' in content}")
-          print(f"Debug: SHEET placeholder left?  {'%%SHEET_ID%%' in content}")
-          PY
+      - name: Assemble static site
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r css js data _site/
 
       - name: Setup Pages
-        uses: actions/configure-pages@v4
+        uses: actions/configure-pages@v5
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
-          path: '.'
+          path: '_site'
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
