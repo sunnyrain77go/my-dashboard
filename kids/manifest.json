@@ -1,0 +1,19 @@
+{
+  "name": "寶可夢上學小助手",
+  "short_name": "寶可夢上學板",
+  "description": "給小朋友看的每日天氣穿衣圖示板與寶可夢訓練家待辦清單",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0f2744",
+  "theme_color": "#1a4b8c",
+  "icons": [
+    {
+      "src": "./assets/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

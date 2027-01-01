@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>寶可夢上學小助手</title>
+
+  <!-- iPad / iOS Safari 全螢幕資訊板設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="寶可夢上學板" />
+  <meta name="theme-color" content="#1e40af" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/app-icon.svg" />
+
+  <!-- 圓潤可愛中文字體（連網時載入，離線自動優雅降級） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="dashboard-shell">
+    <!-- 頂部天空橫幅：大時鐘、日期、地點切換、目前天氣、快捷功能 -->
+    <header class="hero-banner" id="heroBanner">
+      <div class="sky-decor" aria-hidden="true">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="pokeball-watermark"></div>
+      </div>
+
+      <div class="banner-left">
+        <div class="clock-row">
+          <span class="clock-main" id="clockMain">--:--</span>
+          <span class="clock-sec" id="clockSec">--</span>
+        </div>
+        <div class="date-row" id="dateDisplay">載入日期中...</div>
+      </div>
+
+      <div class="banner-center">
+        <div class="day-switch" role="tablist" aria-label="切換預報日期">
+          <button type="button" class="day-btn active" id="btnTomorrow" data-day="tomorrow" role="tab" aria-selected="true">
+            <span class="day-btn-icon">🌟</span>
+            <span>明天上學</span>
+          </button>
+          <button type="button" class="day-btn" id="btnToday" data-day="today" role="tab" aria-selected="false">
+            <span class="day-btn-icon">☀️</span>
+            <span>今天天氣</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="banner-right">
+        <div class="now-weather-pill" id="nowWeatherPill" title="點擊重新整理天氣">
+          <span class="now-emoji" id="nowEmoji">⛅</span>
+          <div class="now-info">
+            <div class="now-temp-line">
+              <span class="now-temp" id="nowTemp">--°</span>
+              <select class="city-select" id="citySelect" aria-label="選擇縣市"></select>
+            </div>
+            <div class="now-desc" id="nowDesc">更新天氣中...</div>
+          </div>
+        </div>
+
+        <div class="banner-actions">
+          <button type="button" class="icon-pill" id="btnPokedex" title="我的寶可夢圖鑑">
+            <span class="pokeball-mini"></span>
+            <span id="pokedexCount">0</span>
+          </button>
+          <button type="button" class="icon-pill cloud-pill off" id="btnCloudStatus" title="Google 試算表同步狀態" aria-label="雲端同步狀態">☁️</button>
+          <button type="button" class="icon-pill" id="btnSound" title="音效開關" aria-label="音效開關">🔊</button>
+          <button type="button" class="icon-pill" id="btnRefresh" title="更新天氣與試算表" aria-label="更新天氣與試算表">🔄</button>
+          <button type="button" class="icon-pill" id="btnSettings" title="家長設定與編輯清單" aria-label="家長設定">⚙️</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主內容區：左半天氣與兄弟Q版穿衣圖、右半寶可夢每日待辦清單 -->
+    <main class="main-grid">
+      <!-- 左側：天氣與Q版兄弟穿衣卡片 -->
+      <section class="panel weather-panel" aria-label="天氣與穿衣建議">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-badge" id="forecastDayBadge">明天預報</span>
+            <h1 class="panel-title" id="forecastHeadline">明天怎麼穿？</h1>
+          </div>
+          <button type="button" class="preview-toggle-btn" id="btnPreviewOutfits" title="試穿看看 6 種造型">
+            👕 看所有造型
+          </button>
+        </div>
+
+        <!-- 兄弟Q版穿衣主視覺 + 關鍵決策大圖示 -->
+        <div class="outfit-hero">
+          <div class="outfit-frame" id="outfitFrame">
+            <img
+              id="outfitImage"
+              class="outfit-img"
+              src="./assets/outfits/light-sunny.jpg"
+              alt="兄弟Q版穿衣示範圖"
+            />
+            <div class="preview-ribbon hidden" id="previewRibbon">
+              <span>✨ 造型試穿預覽中</span>
+              <button type="button" id="btnExitPreview">回到真實天氣</button>
+            </div>
+            <!-- 試穿時顯示 6 顆快速切換鈕 -->
+            <div class="outfit-switcher hidden" id="outfitSwitcher" aria-label="預覽六款造型">
+              <button type="button" class="swatch-btn" data-outfit="short-sunny">☀️ 短袖</button>
+              <button type="button" class="swatch-btn" data-outfit="short-rain">☂️ 短袖+傘</button>
+              <button type="button" class="swatch-btn" data-outfit="light-sunny">🌤️ 薄長袖</button>
+              <button type="button" class="swatch-btn" data-outfit="light-rain">🌧️ 薄長袖+傘</button>
+              <button type="button" class="swatch-btn" data-outfit="thick-sunny">❄️ 厚長袖</button>
+              <button type="button" class="swatch-btn" data-outfit="thick-rain">☔ 厚長袖+傘</button>
+            </div>
+          </div>
+
+          <div class="decision-column">
+            <!-- 穿衣建議大徽章 -->
+            <div class="decision-card outfit-card-badge" id="outfitBadgeCard">
+              <div class="decision-emoji" id="outfitEmoji">👕</div>
+              <div class="decision-text">
+                <div class="decision-label">建議穿著</div>
+                <div class="decision-value" id="outfitLabel">薄長袖</div>
+                <div class="decision-sub" id="outfitSub">涼涼的很舒服</div>
+              </div>
+            </div>
+
+            <!-- 帶傘提醒大徽章 -->
+            <div class="decision-card umbrella-card-badge" id="umbrellaBadgeCard">
+              <div class="decision-emoji" id="umbrellaEmoji">☀️</div>
+              <div class="decision-text">
+                <div class="decision-label">雨傘提醒</div>
+                <div class="decision-value" id="umbrellaLabel">不用帶傘</div>
+                <div class="decision-sub" id="umbrellaSub">降雨機率低</div>
+              </div>
+            </div>
+
+            <!-- 氣溫範圍 + 降雨機率視覺量條 -->
+            <div class="metrics-box">
+              <div class="metric-item">
+                <div class="metric-top">
+                  <span class="metric-title">🌡️ 氣溫範圍</span>
+                  <span class="metric-big" id="tempRangeText">--° ~ --°</span>
+                </div>
+                <div class="temp-meter">
+                  <div class="temp-meter-fill" id="tempMeterFill"></div>
+                </div>
+              </div>
+
+              <div class="metric-item">
+                <div class="metric-top">
+                  <span class="metric-title">💧 降雨機率</span>
+                  <span class="metric-big rain-num" id="rainProbText">--%</span>
+                </div>
+                <div class="rain-meter">
+                  <div class="rain-meter-fill" id="rainMeterFill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 圖示化 早／午／晚 分時段氣溫與降雨 -->
+        <div class="periods-row" id="periodsRow">
+          <div class="period-card" id="periodMorning">
+            <div class="period-name">🌅 早上上學</div>
+            <div class="period-icon">--</div>
+            <div class="period-temp">--°</div>
+            <div class="period-rain">💧 --%</div>
+          </div>
+          <div class="period-card" id="periodNoon">
+            <div class="period-name">☀️ 中午在校</div>
+            <div class="period-icon">--</div>
+            <div class="period-temp">--°</div>
+            <div class="period-rain">💧 --%</div>
+          </div>
+          <div class="period-card" id="periodEvening">
+            <div class="period-name">🌇 傍晚回家</div>
+            <div class="period-icon">--</div>
+            <div class="period-temp">--°</div>
+            <div class="period-rain">💧 --%</div>
+          </div>
+        </div>
+
+        <!-- 寶可夢天氣小夥伴貼心叮嚀 -->
+        <div class="buddy-tip-bar" id="buddyTipBar">
+          <div class="buddy-avatar-wrap">
+            <img id="buddyImg" class="buddy-img" src="" alt="寶可夢夥伴" />
+          </div>
+          <div class="buddy-speech">
+            <span class="buddy-name" id="buddyName">皮卡丘小隊長</span>
+            <span class="buddy-msg" id="buddyMsg">正在偵測天氣雷達，準備好明天去冒險了嗎？</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側：每日寶可夢訓練家待辦清單 -->
+      <section class="panel checklist-panel" aria-label="每日出發待辦清單">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-badge badge-red">每日任務</span>
+            <h2 class="panel-title">🎒 訓練家出發清單</h2>
+          </div>
+          <div class="progress-pill" id="checklistProgressText">0 / 6</div>
+        </div>
+
+        <!-- 精靈球收集進度列 -->
+        <div class="pokeball-tracker" id="pokeballTracker" aria-label="任務精靈球進度"></div>
+
+        <!-- 待辦項目大卡片列表 -->
+        <div class="checklist-items" id="checklistItems"></div>
+
+        <!-- 底部激勵／收服寶可夢橫幅 -->
+        <div class="mission-footer" id="missionFooter">
+          <div class="mission-status" id="missionStatus">
+            <span class="mission-icon">⚡</span>
+            <span id="missionStatusText">完成全部任務，就能收服今天的寶可夢夥伴！</span>
+          </div>
+          <button type="button" class="mini-reset-btn" id="btnResetToday" title="重新開始今天的清單">
+            ↺ 重置
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 🎉 全部任務完成：收服寶可夢慶祝彈窗 -->
+  <div class="modal-backdrop hidden" id="celebrationModal" role="dialog" aria-modal="true" aria-labelledby="celebTitle">
+    <div class="modal-card celebration-card">
+      <div class="confetti-burst" aria-hidden="true">🎉✨⚡🌟</div>
+      <div class="celeb-badge">任務全部完成！</div>
+      <h2 class="celeb-title" id="celebTitle">太棒了！收服成功！</h2>
+      <div class="celeb-pokemon-stage">
+        <div class="celeb-glow"></div>
+        <img id="celebPokemonImg" class="celeb-pokemon-img" src="" alt="收服的寶可夢" />
+      </div>
+      <div class="celeb-pokemon-name" id="celebPokemonName">皮卡丘</div>
+      <p class="celeb-desc" id="celebDesc">你已經準備好明天上學的所有東西了，真是超棒的寶可夢訓練家！</p>
+      <button type="button" class="primary-big-btn" id="btnCloseCelebration">收進圖鑑！</button>
+    </div>
+  </div>
+
+  <!-- 📖 我的寶可夢圖鑑彈窗 -->
+  <div class="modal-backdrop hidden" id="pokedexModal" role="dialog" aria-modal="true" aria-labelledby="pokedexTitle">
+    <div class="modal-card pokedex-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="pokedexTitle">📖 我的寶可夢榮譽圖鑑</h2>
+          <p class="modal-sub" id="pokedexSub">每天完成出發清單就能收服 1 隻寶可夢！</p>
+        </div>
+        <button type="button" class="close-x-btn" data-close="pokedexModal">✕</button>
+      </div>
+      <div class="streak-banner" id="streakBanner">🔥 已累計完成 0 天</div>
+      <div class="pokedex-grid" id="pokedexGrid"></div>
+    </div>
+  </div>
+
+  <!-- ⚙️ 家長編輯待辦清單與設定彈窗 -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card settings-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="settingsTitle">⚙️ 家長管理與設定</h2>
+          <p class="modal-sub">自訂每日待辦清單與穿衣溫度門檻（自動儲存在這台平板）</p>
+        </div>
+        <button type="button" class="close-x-btn" data-close="settingsModal">✕</button>
+      </div>
+
+      <div class="settings-body">
+        <div class="settings-section">
+          <h3>📝 每日待辦清單項目</h3>
+          <div class="editor-list" id="editorList"></div>
+
+          <form class="add-item-form" id="addItemForm">
+            <select id="newItemEmoji" aria-label="選擇圖示">
+              <option value="🍱">🍱</option>
+              <option value="💧">💧</option>
+              <option value="✍️">✍️</option>
+              <option value="😷">😷</option>
+              <option value="✏️">✏️</option>
+              <option value="🎒">🎒</option>
+              <option value="📚">📚</option>
+              <option value="🧦">🧦</option>
+              <option value="🦷">🦷</option>
+              <option value="👟">👟</option>
+              <option value="🧴">🧴</option>
+              <option value="☂️">☂️</option>
+              <option value="⭐">⭐</option>
+            </select>
+            <input type="text" id="newItemText" placeholder="新增待辦項目（例如：帶手帕衛生紙）" maxlength="24" required />
+            <button type="submit" class="add-btn">＋ 新增</button>
+          </form>
+        </div>
+
+        <div class="settings-section">
+          <h3>🌡️ 穿衣與帶傘門檻設定</h3>
+          <div class="threshold-grid">
+            <label class="threshold-field">
+              <span>穿短袖門檻（平均 ≥ °C）</span>
+              <input type="number" id="inputHotTemp" min="20" max="32" step="1" />
+            </label>
+            <label class="threshold-field">
+              <span>穿厚長袖門檻（平均 &lt; °C）</span>
+              <input type="number" id="inputColdTemp" min="10" max="23" step="1" />
+            </label>
+            <label class="threshold-field">
+              <span>提醒帶傘門檻（降雨 ≥ %）</span>
+              <input type="number" id="inputRainProb" min="10" max="90" step="5" />
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>☁️ Google 試算表雲端同步（跨裝置永久保存）</h3>
+          <p class="sync-help">
+            貼上 Google Apps Script 部署後的網頁應用程式網址，待辦清單、每日打卡與寶可夢圖鑑就會自動雙向同步，爸媽用手機開試算表也能直接改清單！（步驟請見專案內 <code>GOOGLE_SHEETS_SETUP.md</code>）
+          </p>
+          <div class="sync-fields">
+            <label class="threshold-field">
+              <span>Apps Script 網頁應用程式網址（結尾為 /exec）</span>
+              <input type="url" id="inputSyncUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+            </label>
+            <label class="threshold-field">
+              <span>家庭密碼（選填，需與腳本內 FAMILY_TOKEN 相同）</span>
+              <input type="text" id="inputSyncToken" placeholder="未設定密碼請留空" autocomplete="off" />
+            </label>
+          </div>
+          <div class="sync-actions">
+            <button type="button" class="sync-btn sync-pull-btn" id="btnSyncPull">🔄 測試並立即同步</button>
+            <button type="button" class="sync-btn sync-push-btn" id="btnSyncPush">⬆️ 上傳本機資料到試算表</button>
+          </div>
+          <div class="sync-status-msg" id="syncStatusMsg">尚未設定 Google 試算表同步（目前僅儲存於這台平板）</div>
+        </div>
+
+        <div class="settings-footer-actions">
+          <button type="button" class="secondary-btn" id="btnRestoreDefaults">恢復預設清單</button>
+          <button type="button" class="primary-btn" id="btnSaveSettings">儲存設定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
