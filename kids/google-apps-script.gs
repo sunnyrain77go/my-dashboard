@@ -32,18 +32,26 @@ const DEFAULT_TASKS = [
 ];
 
 const POKEMON_LIST = [
-  { id: 25, name: '皮卡丘' },
-  { id: 143, name: '卡比獸' },
-  { id: 4, name: '小火龍' },
-  { id: 7, name: '傑尼龜' },
-  { id: 1, name: '妙蛙種子' },
-  { id: 133, name: '伊布' },
-  { id: 94, name: '耿鬼' },
-  { id: 393, name: '波加曼' },
-  { id: 149, name: '快龍' },
-  { id: 448, name: '路卡利歐' },
-  { id: 658, name: '甲賀忍蛙' },
-  { id: 6, name: '噴火龍' },
+  // 第1彈：經典夥伴
+  { id: 25, name: '皮卡丘' }, { id: 143, name: '卡比獸' }, { id: 4, name: '小火龍' },
+  { id: 7, name: '傑尼龜' }, { id: 1, name: '妙蛙種子' }, { id: 133, name: '伊布' },
+  { id: 94, name: '耿鬼' }, { id: 393, name: '波加曼' }, { id: 149, name: '快龍' },
+  { id: 448, name: '路卡利歐' }, { id: 658, name: '甲賀忍蛙' }, { id: 6, name: '噴火龍' },
+  // 第2彈：可愛人氣
+  { id: 39, name: '胖丁' }, { id: 54, name: '可達鴨' }, { id: 58, name: '卡蒂狗' },
+  { id: 131, name: '拉普拉斯' }, { id: 175, name: '波克比' }, { id: 252, name: '木守宮' },
+  { id: 255, name: '火稚雞' }, { id: 258, name: '水躍魚' }, { id: 282, name: '沙奈朵' },
+  { id: 722, name: '木木梟' }, { id: 778, name: '謎擬Q' }, { id: 906, name: '新葉喵' },
+  // 第3彈：帥氣進化
+  { id: 9, name: '水箭龜' }, { id: 3, name: '妙蛙花' }, { id: 59, name: '風速狗' },
+  { id: 130, name: '暴鯉龍' }, { id: 134, name: '水伊布' }, { id: 135, name: '雷伊布' },
+  { id: 136, name: '火伊布' }, { id: 248, name: '班基拉斯' }, { id: 445, name: '烈咬陸鯊' },
+  { id: 571, name: '索羅亞克' }, { id: 700, name: '仙子伊布' }, { id: 937, name: '蒼炎刃鬼' },
+  // 第4彈：傳說神獸
+  { id: 150, name: '超夢' }, { id: 151, name: '夢幻' }, { id: 144, name: '急凍鳥' },
+  { id: 145, name: '閃電鳥' }, { id: 146, name: '火焰鳥' }, { id: 249, name: '洛奇亞' },
+  { id: 250, name: '鳳王' }, { id: 384, name: '烈空坐' }, { id: 483, name: '帝牙盧卡' },
+  { id: 484, name: '帕路奇亞' }, { id: 493, name: '阿爾宙斯' }, { id: 1007, name: '故勒頓' },
 ];
 
 /**
@@ -95,6 +103,9 @@ function doPost(e) {
     const action = body.action || 'syncAll';
     const todayKey = body.date || formatTaipeiDate_(new Date());
 
+    if (action === 'clearProgress') {
+      clearProgressSheets_(ss);
+    }
     if ((action === 'saveTasks' || action === 'syncAll') && Array.isArray(body.tasks)) {
       writeTasks_(ss, body.tasks);
     }
@@ -364,14 +375,45 @@ function writePokedex_(ss, pokedex, todayKey) {
   const sh = ensurePokedexSheet_(ss);
   const caught = (pokedex && pokedex.caught) || {};
   const values = sh.getDataRange().getValues();
+  const existingIds = {};
 
   for (let i = 1; i < values.length; i++) {
     const idStr = String(values[i][0]);
+    existingIds[idStr] = true;
     const oldCount = Number(values[i][4]) || 0;
     const newCount = Math.max(oldCount, Number(caught[idStr]) || 0);
     const status = newCount > 0 ? '已收服' : '未遇見';
     const lastDate = newCount > oldCount ? todayKey : (values[i][5] || '');
     sh.getRange(i + 1, 4, 1, 3).setValues([[status, newCount, lastDate]]);
+  }
+
+  // 若舊版試算表尚未包含第2~4彈寶可夢，自動補上新收服的列
+  Object.keys(caught).forEach((idStr) => {
+    const count = Number(caught[idStr]) || 0;
+    if (count > 0 && !existingIds[idStr]) {
+      const info = POKEMON_LIST.find((p) => String(p.id) === idStr);
+      const name = info ? info.name : `#${idStr}`;
+      const rowNum = sh.getLastRow() + 1;
+      const formula = `=IMAGE("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/"&A${rowNum}&".png")`;
+      sh.appendRow([Number(idStr), formula, name, '已收服', count, todayKey]);
+      sh.setRowHeight(rowNum, 52);
+    }
+  });
+}
+
+function clearProgressSheets_(ss) {
+  const dailySh = ensureDailySheet_(ss);
+  if (dailySh.getLastRow() > 1) {
+    dailySh.getRange(2, 1, dailySh.getLastRow() - 1, 7).clearContent();
+  }
+  const pokeSh = ensurePokedexSheet_(ss);
+  const lastRow = pokeSh.getLastRow();
+  if (lastRow > 1) {
+    const resetRows = [];
+    for (let i = 2; i <= lastRow; i++) {
+      resetRows.push(['未遇見', 0, '']);
+    }
+    pokeSh.getRange(2, 4, resetRows.length, 3).setValues(resetRows);
   }
 }
 

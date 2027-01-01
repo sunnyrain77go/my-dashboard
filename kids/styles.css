@@ -1182,7 +1182,78 @@ html, body {
   background: linear-gradient(90deg, #fef3c7, #ffedd5);
   color: #9a3412;
   font-weight: 900;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+}
+
+.volume-tabs {
+  margin: 10px 22px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.volume-tab {
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  border-radius: 12px;
+  padding: 7px 6px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.15s ease;
+}
+
+.volume-tab.viewing {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.volume-tab.complete {
+  border-color: #facc15;
+  background: #fefce8;
+}
+
+.volume-tab-sub {
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.volume-action-bar {
+  margin: 8px 22px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-sub);
+}
+
+.volume-select-btn {
+  border: 1.5px solid #f59e0b;
+  background: #fef3c7;
+  color: #92400e;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.volume-select-btn.is-active {
+  border-color: #16a34a;
+  background: #dcfce7;
+  color: #166534;
+  cursor: default;
 }
 
 .pokedex-grid {
@@ -1427,6 +1498,29 @@ html, body {
   background: #fef2f2;
   color: #b91c1c;
   border-color: #fca5a5;
+}
+
+.danger-section {
+  background: #fff5f5;
+  border: 1.5px solid #fecaca;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.danger-btn {
+  border: 1.5px solid #f87171;
+  background: #fee2e2;
+  color: #b91c1c;
+  border-radius: 11px;
+  padding: 9px 15px;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.danger-btn:active {
+  transform: scale(0.97);
 }
 
 .settings-footer-actions {

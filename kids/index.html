@@ -253,6 +253,11 @@
         <button type="button" class="close-x-btn" data-close="pokedexModal">✕</button>
       </div>
       <div class="streak-banner" id="streakBanner">🔥 已累計完成 0 天</div>
+      <div class="volume-tabs" id="volumeTabs" role="tablist" aria-label="切換寶可夢圖鑑系列"></div>
+      <div class="volume-action-bar" id="volumeActionBar">
+        <span class="volume-desc" id="volumeDesc">第 1 彈：經典夥伴圖鑑</span>
+        <button type="button" class="volume-select-btn" id="btnSetActiveVolume">⭐ 設為目前收集目標</button>
+      </div>
       <div class="pokedex-grid" id="pokedexGrid"></div>
     </div>
   </div>
@@ -332,6 +337,12 @@
             <button type="button" class="sync-btn sync-push-btn" id="btnSyncPush">⬆️ 上傳本機資料到試算表</button>
           </div>
           <div class="sync-status-msg" id="syncStatusMsg">尚未設定 Google 試算表同步（目前僅儲存於這台平板）</div>
+        </div>
+
+        <div class="settings-section danger-section">
+          <h3>🗑️ 重置學習與收集紀錄</h3>
+          <p class="sync-help">只會清空兒童版的寶可夢圖鑑、累計天數與今日勾選紀錄（保留你的待辦清單項目，也完全不影響大人資訊板）。</p>
+          <button type="button" class="danger-btn" id="btnClearAllProgress">🗑️ 清空寶可夢圖鑑與打卡紀錄</button>
         </div>
 
         <div class="settings-footer-actions">

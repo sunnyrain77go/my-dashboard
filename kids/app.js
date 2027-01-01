@@ -50,20 +50,86 @@ const DEFAULT_THRESHOLDS = {
   rainProb: 40,  // >= 40% 帶雨傘
 };
 
-const POKEMON_ROSTER = [
-  { id: 25, name: '皮卡丘', cheer: '皮卡皮卡！準備好元氣滿滿去上學了嗎？' },
-  { id: 143, name: '卡比獸', cheer: '吃飽睡飽才有力氣，便當盒和水壺記得帶喔！' },
-  { id: 4, name: '小火龍', cheer: '天氣涼涼的時候，讓我暖呼呼地陪你出門吧！' },
-  { id: 7, name: '傑尼龜', cheer: '傑尼傑尼！下雨天帶上雨傘就什麼都不怕！' },
-  { id: 1, name: '妙蛙種子', cheer: '好天氣最適合去學校操場奔跑玩耍囉！' },
-  { id: 133, name: '伊布', cheer: '你每天都這麼認真整理書包，真是超棒的訓練家！' },
-  { id: 94, name: '耿鬼', cheer: '嘿嘿～鉛筆削尖尖、聯絡簿簽好名，老師一定稱讚你！' },
-  { id: 393, name: '波加曼', cheer: '乾淨的口罩跟水壺都檢查好了嗎？出發！' },
-  { id: 149, name: '快龍', cheer: '快龍為你加油！今天也會是很精彩的一天！' },
-  { id: 448, name: '路卡利歐', cheer: '我感受到滿滿的正義波導，任務全部完成囉！' },
-  { id: 658, name: '甲賀忍蛙', cheer: '像忍者一樣迅速整理好書包，帥氣滿分！' },
-  { id: 6, name: '噴火龍', cheer: '超強訓練家就是你！帶著勇氣迎接明天吧！' },
+const POKEDEX_VOLUMES = [
+  {
+    id: 'vol1',
+    shortName: '第1彈 經典',
+    title: '第 1 彈：經典夥伴圖鑑',
+    pokemon: [
+      { id: 25, name: '皮卡丘', cheer: '皮卡皮卡！準備好元氣滿滿去上學了嗎？' },
+      { id: 143, name: '卡比獸', cheer: '吃飽睡飽才有力氣，便當盒和水壺記得帶喔！' },
+      { id: 4, name: '小火龍', cheer: '天氣涼涼的時候，讓我暖呼呼地陪你出門吧！' },
+      { id: 7, name: '傑尼龜', cheer: '傑尼傑尼！下雨天帶上雨傘就什麼都不怕！' },
+      { id: 1, name: '妙蛙種子', cheer: '好天氣最適合去學校操場奔跑玩耍囉！' },
+      { id: 133, name: '伊布', cheer: '你每天都這麼認真整理書包，真是超棒的訓練家！' },
+      { id: 94, name: '耿鬼', cheer: '嘿嘿～鉛筆削尖尖、聯絡簿簽好名，老師一定稱讚你！' },
+      { id: 393, name: '波加曼', cheer: '乾淨的口罩跟水壺都檢查好了嗎？出發！' },
+      { id: 149, name: '快龍', cheer: '快龍為你加油！今天也會是很精彩的一天！' },
+      { id: 448, name: '路卡利歐', cheer: '我感受到滿滿的正義波導，任務全部完成囉！' },
+      { id: 658, name: '甲賀忍蛙', cheer: '像忍者一樣迅速整理好書包，帥氣滿分！' },
+      { id: 6, name: '噴火龍', cheer: '超強訓練家就是你！帶著勇氣迎接明天吧！' },
+    ],
+  },
+  {
+    id: 'vol2',
+    shortName: '第2彈 可愛',
+    title: '第 2 彈：可愛人氣圖鑑',
+    pokemon: [
+      { id: 39, name: '胖丁', cheer: '胖丁為你唱首加油歌，早點睡覺明天有精神！' },
+      { id: 54, name: '可達鴨', cheer: '呱～明天要帶的東西都檢查好了，不會忘東忘西！' },
+      { id: 58, name: '卡蒂狗', cheer: '汪汪！忠誠的卡蒂狗陪你一起準時上學！' },
+      { id: 131, name: '拉普拉斯', cheer: '像乘風破浪一樣，開心地迎接新的一天吧！' },
+      { id: 175, name: '波克比', cheer: '恰克比～把滿滿的好運都送給認真的你！' },
+      { id: 252, name: '木守宮', cheer: '冷靜又帥氣地整理好書包，你太厲害了！' },
+      { id: 255, name: '火稚雞', cheer: '活力滿滿的火稚雞為你的上學日加油！' },
+      { id: 258, name: '水躍魚', cheer: '水壺裝好水，明天在學校記得多喝水喔！' },
+      { id: 282, name: '沙奈朵', cheer: '細心準備好每一樣東西，真的超級棒！' },
+      { id: 722, name: '木木梟', cheer: '呼呼～書包像我躲在裡面一樣整齊舒服！' },
+      { id: 778, name: '謎擬Q', cheer: '謝謝你每天都認真完成任務，我們是好朋友！' },
+      { id: 906, name: '新葉喵', cheer: '喵～清新有精神，明天去學校交更多好朋友吧！' },
+    ],
+  },
+  {
+    id: 'vol3',
+    shortName: '第3彈 帥氣',
+    title: '第 3 彈：帥氣進化圖鑑',
+    pokemon: [
+      { id: 9, name: '水箭龜', cheer: '超強水箭龜報到！任何困難都難不倒你！' },
+      { id: 3, name: '妙蛙花', cheer: '每天累積一點好習慣，就像大樹一樣茁壯！' },
+      { id: 59, name: '風速狗', cheer: '像風一樣迅速完成全部任務，給你一百個讚！' },
+      { id: 130, name: '暴鯉龍', cheer: '魄力十足！你已經是獨當一面的小訓練家囉！' },
+      { id: 134, name: '水伊布', cheer: '水伊布稱讚你今天表現得超級優雅又確實！' },
+      { id: 135, name: '雷伊布', cheer: '閃電般的速度！書包跟鉛筆盒都準備妥當！' },
+      { id: 136, name: '火伊布', cheer: '暖呼呼的火伊布給你一個大大的鼓勵擁抱！' },
+      { id: 248, name: '班基拉斯', cheer: '超霸氣的班基拉斯成為你的專屬守護夥伴！' },
+      { id: 445, name: '烈咬陸鯊', cheer: '冠軍級的表現！明天上學繼續衝刺吧！' },
+      { id: 571, name: '索羅亞克', cheer: '太帥了！連索羅亞克都被你的自律折服！' },
+      { id: 700, name: '仙子伊布', cheer: '用緞帶為你打上冠軍蝴蝶結，今天滿分！' },
+      { id: 937, name: '蒼炎刃鬼', cheer: '帥氣度爆表！帶著這份自信迎接明天的挑戰！' },
+    ],
+  },
+  {
+    id: 'vol4',
+    shortName: '第4彈 神獸',
+    title: '第 4 彈：傳說神獸圖鑑',
+    pokemon: [
+      { id: 150, name: '超夢', cheer: '傳說級訓練家誕生！超夢認可你的努力！' },
+      { id: 151, name: '夢幻', cheer: '好幸運！珍貴的夢幻特地來恭喜你任務全達成！' },
+      { id: 144, name: '急凍鳥', cheer: '美麗的急凍鳥展開翅膀，祝你明天順順利利！' },
+      { id: 145, name: '閃電鳥', cheer: '轟隆隆！滿滿電力的閃電鳥幫你充飽活力！' },
+      { id: 146, name: '火焰鳥', cheer: '耀眼的火焰鳥照亮你明天的上學冒險之路！' },
+      { id: 249, name: '洛奇亞', cheer: '海之神洛奇亞來為最棒的小訓練家喝采！' },
+      { id: 250, name: '鳳王', cheer: '看見七彩鳳王的小朋友，明天一整天都會超幸運！' },
+      { id: 384, name: '烈空坐', cheer: '翱翔天際的烈空坐降臨！你的表現無人能敵！' },
+      { id: 483, name: '帝牙盧卡', cheer: '時間之神稱讚你懂得提前準備、不慌不忙！' },
+      { id: 484, name: '帕路奇亞', cheer: '空間之神稱讚你把書包收納得井井有條！' },
+      { id: 493, name: '阿爾宙斯', cheer: '創世神阿爾宙斯見證了你的堅持，超級了不起！' },
+      { id: 1007, name: '故勒頓', cheer: '全力衝刺！故勒頓載著你一起開心去上學！' },
+    ],
+  },
 ];
+
+const POKEMON_ROSTER = POKEDEX_VOLUMES.flatMap((v) => v.pokemon);
 
 const OUTFIT_META = {
   'short-sunny': {
@@ -156,7 +222,8 @@ const state = {
   tasks: loadStorage(STORAGE_KEYS.TASKS, DEFAULT_TASKS),
   thresholds: loadStorage(STORAGE_KEYS.THRESHOLDS, DEFAULT_THRESHOLDS),
   checksState: loadChecksForToday(),
-  pokedex: loadStorage(STORAGE_KEYS.POKEDEX, { caught: {}, dates: [] }),
+  pokedex: loadStorage(STORAGE_KEYS.POKEDEX, { caught: {}, dates: [], activeVolume: 0 }),
+  viewingVolumeIdx: 0,
   soundEnabled: loadStorage(STORAGE_KEYS.SOUND, true),
   syncConfig: loadStorage(STORAGE_KEYS.SYNC_CONFIG, { url: '', token: '', lastSyncAt: null }),
   syncTimer: null,
@@ -650,14 +717,35 @@ function toggleTask(taskId) {
   }
 }
 
+function getActiveVolumeIndex() {
+  const idx = Number(state.pokedex.activeVolume);
+  if (Number.isInteger(idx) && idx >= 0 && idx < POKEDEX_VOLUMES.length) return idx;
+  return 0;
+}
+
 function awardDailyPokemon() {
   state.checksState.rewardedToday = true;
   saveStorage(STORAGE_KEYS.CHECKS, state.checksState);
 
-  // 優先解鎖還沒收服過的寶可夢；全圖鑑解鎖後隨機獎勵
   const caughtMap = state.pokedex.caught || {};
-  const locked = POKEMON_ROSTER.filter((p) => !caughtMap[p.id]);
-  const pool = locked.length > 0 ? locked : POKEMON_ROSTER;
+  let activeIdx = getActiveVolumeIndex();
+  let volume = POKEDEX_VOLUMES[activeIdx];
+  let locked = volume.pokemon.filter((p) => !caughtMap[p.id]);
+  let volumeUpgradedMsg = '';
+
+  // 若目前圖鑑 12 隻已全部集滿，自動切換到下一本還有未收服寶可夢的新圖鑑！
+  if (locked.length === 0) {
+    const nextIdx = POKEDEX_VOLUMES.findIndex((v) => v.pokemon.some((p) => !caughtMap[p.id]));
+    if (nextIdx !== -1) {
+      activeIdx = nextIdx;
+      state.pokedex.activeVolume = nextIdx;
+      volume = POKEDEX_VOLUMES[nextIdx];
+      locked = volume.pokemon.filter((p) => !caughtMap[p.id]);
+      volumeUpgradedMsg = `🎊 前一本集滿了！自動解鎖「${volume.title}」：`;
+    }
+  }
+
+  const pool = locked.length > 0 ? locked : volume.pokemon;
   const chosen = pool[Math.floor(Math.random() * pool.length)];
 
   caughtMap[chosen.id] = (caughtMap[chosen.id] || 0) + 1;
@@ -677,7 +765,9 @@ function awardDailyPokemon() {
   img.src = getPokemonArtworkUrl(chosen.id);
   img.onerror = () => { img.src = getFallbackPokeballSvg(); };
   document.getElementById('celebPokemonName').textContent = `✨ ${chosen.name} ✨`;
-  document.getElementById('celebDesc').textContent = chosen.cheer;
+  document.getElementById('celebDesc').textContent = volumeUpgradedMsg
+    ? `${volumeUpgradedMsg}${chosen.cheer}`
+    : chosen.cheer;
   document.getElementById('celebrationModal').classList.remove('hidden');
 }
 
@@ -686,17 +776,51 @@ function updatePokedexBadge() {
   document.getElementById('pokedexCount').textContent = `${uniqueCount}/${POKEMON_ROSTER.length}`;
 }
 
-function openPokedexModal() {
+function renderPokedexModal() {
   const grid = document.getElementById('pokedexGrid');
+  const tabsEl = document.getElementById('volumeTabs');
   const caughtMap = state.pokedex.caught || {};
   const totalDays = (state.pokedex.dates || []).length;
   const uniqueCount = Object.keys(caughtMap).length;
+  const activeIdx = getActiveVolumeIndex();
+  const viewIdx = state.viewingVolumeIdx;
+  const viewVolume = POKEDEX_VOLUMES[viewIdx] || POKEDEX_VOLUMES[0];
 
   document.getElementById('streakBanner').textContent =
-    `🔥 已累計完成 ${totalDays} 天任務 ｜ 已解鎖 ${uniqueCount} / ${POKEMON_ROSTER.length} 隻寶可夢`;
+    `🔥 已累計完成 ${totalDays} 天任務 ｜ 全圖鑑已解鎖 ${uniqueCount} / ${POKEMON_ROSTER.length} 隻寶可夢`;
+
+  // 渲染 4 個圖鑑系列頁籤
+  tabsEl.innerHTML = '';
+  POKEDEX_VOLUMES.forEach((vol, idx) => {
+    const volCaught = vol.pokemon.filter((p) => (caughtMap[p.id] || 0) > 0).length;
+    const isComplete = volCaught === vol.pokemon.length;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `volume-tab ${idx === viewIdx ? 'viewing' : ''} ${isComplete ? 'complete' : ''}`;
+    btn.innerHTML = `
+      <span>${vol.shortName}${idx === activeIdx ? ' ⭐' : ''}</span>
+      <span class="volume-tab-sub">${volCaught}/${vol.pokemon.length}${isComplete ? ' ✨' : ''}</span>
+    `;
+    btn.addEventListener('click', () => {
+      state.viewingVolumeIdx = idx;
+      renderPokedexModal();
+    });
+    tabsEl.appendChild(btn);
+  });
+
+  // 顯示該系列名稱與「設為目前收集目標」按鈕
+  document.getElementById('volumeDesc').textContent = viewVolume.title;
+  const setBtn = document.getElementById('btnSetActiveVolume');
+  if (viewIdx === activeIdx) {
+    setBtn.textContent = '✅ 目前正在收集這本';
+    setBtn.classList.add('is-active');
+  } else {
+    setBtn.textContent = '⭐ 切換改收這本圖鑑';
+    setBtn.classList.remove('is-active');
+  }
 
   grid.innerHTML = '';
-  POKEMON_ROSTER.forEach((poke) => {
+  viewVolume.pokemon.forEach((poke) => {
     const count = caughtMap[poke.id] || 0;
     const unlocked = count > 0;
     const slot = document.createElement('div');
@@ -708,8 +832,34 @@ function openPokedexModal() {
     `;
     grid.appendChild(slot);
   });
+}
 
+function openPokedexModal() {
+  state.viewingVolumeIdx = getActiveVolumeIndex();
+  renderPokedexModal();
   document.getElementById('pokedexModal').classList.remove('hidden');
+}
+
+function clearAllProgress() {
+  const confirmed = confirm(
+    '確定要清空所有寶可夢圖鑑、累計天數與今日打卡紀錄嗎？\n\n（會保留你的待辦清單項目與設定，也完全不會影響大人資訊板）'
+  );
+  if (!confirmed) return;
+
+  state.checksState = { date: getTodayDateKey(), doneIds: [], rewardedToday: false };
+  state.pokedex = { caught: {}, dates: [], activeVolume: 0 };
+  state.viewingVolumeIdx = 0;
+
+  saveStorage(STORAGE_KEYS.CHECKS, state.checksState);
+  saveStorage(STORAGE_KEYS.POKEDEX, state.pokedex);
+
+  updatePokedexBadge();
+  renderChecklist();
+
+  if (isCloudSyncEnabled()) {
+    pushToGoogleSheet('clearProgress', { fromSettings: true });
+  }
+  alert('已清空寶可夢圖鑑與今日打卡紀錄！');
 }
 
 /* ================= 家長設定與編輯清單 ================= */
@@ -841,6 +991,7 @@ function mergePokedex(localDex, remoteDex) {
   return {
     caught: mergedCaught,
     dates: Array.from(dateSet).sort(),
+    activeVolume: getActiveVolumeIndex(),
   };
 }
 
@@ -1171,6 +1322,14 @@ function bindEvents() {
   });
 
   document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
+  document.getElementById('btnClearAllProgress').addEventListener('click', clearAllProgress);
+
+  document.getElementById('btnSetActiveVolume').addEventListener('click', () => {
+    state.pokedex.activeVolume = state.viewingVolumeIdx;
+    saveStorage(STORAGE_KEYS.POKEDEX, state.pokedex);
+    playCheckSound(true);
+    renderPokedexModal();
+  });
 
   document.getElementById('btnSyncPull').addEventListener('click', () => {
     state.syncConfig = {
