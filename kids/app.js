@@ -133,7 +133,7 @@ const POKEMON_ROSTER = POKEDEX_VOLUMES.flatMap((v) => v.pokemon);
 
 const OUTFIT_META = {
   'short-sunny': {
-    img: './assets/outfits/short-sunny.jpg',
+    img: './assets/outfits/short-sunny.jpg?v=2',
     tierClass: 'tier-hot',
     outfitEmoji: '👕',
     outfitLabel: '穿短袖＋短褲',
@@ -146,7 +146,7 @@ const OUTFIT_META = {
     buddyMsg: '皮卡皮卡！太陽公公出來了，穿短袖記得多喝水喔！',
   },
   'short-rain': {
-    img: './assets/outfits/short-rain.jpg',
+    img: './assets/outfits/short-rain.jpg?v=2',
     tierClass: 'tier-hot',
     outfitEmoji: '👕',
     outfitLabel: '穿短袖＋短褲',
@@ -159,7 +159,7 @@ const OUTFIT_META = {
     buddyMsg: '傑尼傑尼！天氣暖暖但會下雨，別忘了帶寶可夢雨傘！',
   },
   'light-sunny': {
-    img: './assets/outfits/light-sunny.jpg',
+    img: './assets/outfits/light-sunny.jpg?v=2',
     tierClass: 'tier-mild',
     outfitEmoji: '🧥',
     outfitLabel: '穿薄長袖／薄外套',
@@ -172,7 +172,7 @@ const OUTFIT_META = {
     buddyMsg: '涼涼的天氣超舒服！穿薄長袖加小外套最厲害！',
   },
   'light-rain': {
-    img: './assets/outfits/light-rain.jpg',
+    img: './assets/outfits/light-rain.jpg?v=2',
     tierClass: 'tier-mild',
     outfitEmoji: '🧥',
     outfitLabel: '穿薄長袖＋防風外套',
@@ -185,7 +185,7 @@ const OUTFIT_META = {
     buddyMsg: '波加曼提醒你：下雨天微涼，穿薄長袖再撐傘最安全！',
   },
   'thick-sunny': {
-    img: './assets/outfits/thick-sunny.jpg',
+    img: './assets/outfits/thick-sunny.jpg?v=2',
     tierClass: 'tier-cold',
     outfitEmoji: '🧣',
     outfitLabel: '穿厚長袖＋保暖外套',
@@ -198,7 +198,7 @@ const OUTFIT_META = {
     buddyMsg: '小火龍替你暖暖手！外面好冷，厚外套一定要穿好喔！',
   },
   'thick-rain': {
-    img: './assets/outfits/thick-rain.jpg',
+    img: './assets/outfits/thick-rain.jpg?v=2',
     tierClass: 'tier-cold',
     outfitEmoji: '🧣',
     outfitLabel: '穿厚長袖＋厚外套',
@@ -262,13 +262,27 @@ function getTodayDateKey() {
 
 function loadChecksForToday() {
   const todayKey = getTodayDateKey();
-  const saved = loadStorage(STORAGE_KEYS.CHECKS, { date: todayKey, doneIds: [], rewardedToday: false });
+  const saved = loadStorage(STORAGE_KEYS.CHECKS, {
+    date: todayKey,
+    doneIds: [],
+    rewardedToday: false,
+    caughtTodayName: '',
+  });
   if (saved.date !== todayKey) {
-    const fresh = { date: todayKey, doneIds: [], rewardedToday: false };
+    const fresh = { date: todayKey, doneIds: [], rewardedToday: false, caughtTodayName: '' };
     saveStorage(STORAGE_KEYS.CHECKS, fresh);
     return fresh;
   }
   return saved;
+}
+
+function hasCaughtPokemonToday() {
+  const todayKey = getTodayDateKey();
+  const dates = state.pokedex?.dates || [];
+  return Boolean(
+    (state.checksState.date === todayKey && state.checksState.rewardedToday) ||
+    dates.includes(todayKey)
+  );
 }
 
 function getPokemonArtworkUrl(id) {
@@ -369,7 +383,7 @@ function updateClock() {
   // 檢查是否跨日，跨日自動重置今日清單勾選狀態
   const todayKey = getTodayDateKey();
   if (state.checksState.date !== todayKey) {
-    state.checksState = { date: todayKey, doneIds: [], rewardedToday: false };
+    state.checksState = { date: todayKey, doneIds: [], rewardedToday: false, caughtTodayName: '' };
     saveStorage(STORAGE_KEYS.CHECKS, state.checksState);
     renderChecklist();
     fetchWeather();
@@ -684,12 +698,18 @@ function renderChecklist() {
     listEl.appendChild(btn);
   });
 
-  footerEl.classList.toggle('completed', allDone);
-  if (allDone) {
+  const alreadyCaughtToday = hasCaughtPokemonToday();
+  footerEl.classList.toggle('completed', allDone || alreadyCaughtToday);
+  if (alreadyCaughtToday) {
+    const todayName = state.checksState.caughtTodayName ? `「${state.checksState.caughtTodayName}」` : '今日寶可夢';
+    statusTextEl.textContent = allDone
+      ? `🎉 今天已收服${todayName}囉！（每天限收服 1 隻，明天再來收集新夥伴！）`
+      : `✅ 今天已收服${todayName}（每天限收服 1 隻，明天可以再收服新夥伴！）`;
+  } else if (allDone) {
     statusTextEl.textContent = '🎉 任務全部達成！今天的寶可夢已經收服進圖鑑囉！';
   } else {
     const left = total - doneCount;
-    statusTextEl.textContent = `還差 ${left} 個任務，全部完成就能收服寶可夢！`;
+    statusTextEl.textContent = `還差 ${left} 個任務，全部完成就能收服今天的 1 隻寶可夢！`;
   }
 }
 
@@ -708,9 +728,9 @@ function toggleTask(taskId) {
   playCheckSound(nowDone);
   renderChecklist();
 
-  // 檢查是否剛完成全部任務
+  // 檢查是否剛完成全部任務（嚴格限制每天最多收服 1 隻寶可夢）
   const allDone = state.tasks.length > 0 && state.tasks.every((t) => doneSet.has(t.id));
-  if (allDone && !state.checksState.rewardedToday) {
+  if (allDone && !hasCaughtPokemonToday()) {
     awardDailyPokemon();
   } else {
     scheduleCloudPush('saveChecks');
@@ -724,9 +744,10 @@ function getActiveVolumeIndex() {
 }
 
 function awardDailyPokemon() {
-  state.checksState.rewardedToday = true;
-  saveStorage(STORAGE_KEYS.CHECKS, state.checksState);
+  // 雙重防護：確保同一天絕不重複收服超過 1 隻
+  if (hasCaughtPokemonToday()) return;
 
+  const todayKey = getTodayDateKey();
   const caughtMap = state.pokedex.caught || {};
   let activeIdx = getActiveVolumeIndex();
   let volume = POKEDEX_VOLUMES[activeIdx];
@@ -748,15 +769,19 @@ function awardDailyPokemon() {
   const pool = locked.length > 0 ? locked : volume.pokemon;
   const chosen = pool[Math.floor(Math.random() * pool.length)];
 
+  state.checksState.rewardedToday = true;
+  state.checksState.caughtTodayName = chosen.name;
+  saveStorage(STORAGE_KEYS.CHECKS, state.checksState);
+
   caughtMap[chosen.id] = (caughtMap[chosen.id] || 0) + 1;
   state.pokedex.caught = caughtMap;
 
-  const todayKey = getTodayDateKey();
   if (!state.pokedex.dates.includes(todayKey)) {
     state.pokedex.dates.push(todayKey);
   }
   saveStorage(STORAGE_KEYS.POKEDEX, state.pokedex);
   updatePokedexBadge();
+  renderChecklist();
   pushToGoogleSheet('syncAll', { caughtPokemonName: chosen.name });
 
   // 播放慶祝音效與彈窗
@@ -846,7 +871,7 @@ function clearAllProgress() {
   );
   if (!confirmed) return;
 
-  state.checksState = { date: getTodayDateKey(), doneIds: [], rewardedToday: false };
+  state.checksState = { date: getTodayDateKey(), doneIds: [], rewardedToday: false, caughtTodayName: '' };
   state.pokedex = { caught: {}, dates: [], activeVolume: 0 };
   state.viewingVolumeIdx = 0;
 
@@ -1044,10 +1069,11 @@ async function pullFromGoogleSheet({ fromSettings = false } = {}) {
       const remoteIds = Array.isArray(remote.checksState.doneIds) ? remote.checksState.doneIds : [];
       const unionIds = Array.from(new Set([...localIds, ...remoteIds]));
       const rewarded = Boolean(state.checksState.rewardedToday || remote.checksState.rewardedToday);
+      const caughtTodayName = state.checksState.caughtTodayName || remote.checksState.caughtTodayName || '';
       if (unionIds.length > remoteIds.length || (rewarded && !remote.checksState.rewardedToday)) {
         needPushBack = true;
       }
-      state.checksState = { date: todayKey, doneIds: unionIds, rewardedToday: rewarded };
+      state.checksState = { date: todayKey, doneIds: unionIds, rewardedToday: rewarded, caughtTodayName };
       saveStorage(STORAGE_KEYS.CHECKS, state.checksState);
     } else if (state.checksState.doneIds.length > 0) {
       needPushBack = true;
@@ -1268,12 +1294,13 @@ function bindEvents() {
   document.getElementById('btnPokedex').addEventListener('click', openPokedexModal);
   document.getElementById('btnSettings').addEventListener('click', openSettingsModal);
 
-  // 重置今日勾選
+  // 重置今日勾選（不重置今天已收服狀態，維持每天限收服 1 隻）
   document.getElementById('btnResetToday').addEventListener('click', () => {
     state.checksState = {
       date: getTodayDateKey(),
       doneIds: [],
-      rewardedToday: state.checksState.rewardedToday,
+      rewardedToday: hasCaughtPokemonToday(),
+      caughtTodayName: state.checksState.caughtTodayName || '',
     };
     saveStorage(STORAGE_KEYS.CHECKS, state.checksState);
     renderChecklist();

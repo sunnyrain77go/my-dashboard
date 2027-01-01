@@ -264,10 +264,11 @@ function readDailyCheck_(ss, todayKey) {
         date: todayKey,
         doneIds,
         rewardedToday: rewarded,
+        caughtTodayName: String(values[i][4] || '').trim(),
       };
     }
   }
-  return { date: todayKey, doneIds: [], rewardedToday: false };
+  return { date: todayKey, doneIds: [], rewardedToday: false, caughtTodayName: '' };
 }
 
 function readPokedex_(ss) {
@@ -345,22 +346,25 @@ function writeDailyCheck_(ss, checksState, tasksCount, caughtPokemonName) {
   const values = sh.getDataRange().getValues();
   let foundRow = -1;
   let existingPokemon = '';
+  let existingRewarded = false;
   for (let i = values.length - 1; i >= 1; i--) {
     if (normalizeDateCell_(values[i][0]) === targetDate) {
       foundRow = i + 1;
       existingPokemon = String(values[i][4] || '');
+      existingRewarded = ['TRUE', 'YES', '1', '是'].includes(String(values[i][5] || '').trim().toUpperCase());
       break;
     }
   }
 
-  const pokeLabel = caughtPokemonName || existingPokemon;
+  const pokeLabel = existingPokemon || caughtPokemonName;
+  const finalRewarded = existingRewarded || rewarded;
   const rowData = [
     targetDate,
     doneIds.length,
     tasksCount || doneIds.length,
     doneIds.join(','),
     pokeLabel,
-    rewarded ? 'TRUE' : 'FALSE',
+    finalRewarded ? 'TRUE' : 'FALSE',
     nowStr,
   ];
 
